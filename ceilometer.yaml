@@ -30,9 +30,7 @@ wifi:
 captive_portal:
 
 external_components:
-  - source:
-      type: local
-      path: components
+  - source: github://garethm79/esphome-cbme80@main
     components: [cbme80]
 
 # Same pins and settings as the nanoFramework firmware (COM2 on GPIO17/16, 2400 8N1).
