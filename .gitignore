@@ -1,0 +1,7 @@
+# ESPHome
+secrets.yaml
+.esphome/
+
+# Python
+__pycache__/
+*.pyc

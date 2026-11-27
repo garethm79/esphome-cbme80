@@ -1,0 +1,137 @@
+substitutions:
+  name: ceilometer
+  friendly_name: Ceilometer
+
+esphome:
+  name: ${name}
+  friendly_name: ${friendly_name}
+
+esp32:
+  board: esp32dev # change to match your board
+  framework:
+    type: esp-idf
+
+logger:
+
+api:
+  encryption:
+    key: !secret api_encryption_key
+
+ota:
+  - platform: esphome
+    encryption: {} # reuses the api encryption key
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  ap:
+    ssid: ${friendly_name} Fallback
+
+captive_portal:
+
+external_components:
+  - source:
+      type: local
+      path: components
+    components: [cbme80]
+
+# Same pins and settings as the nanoFramework firmware (COM2 on GPIO17/16, 2400 8N1).
+uart:
+  id: ceilometer_uart
+  rx_pin: GPIO16
+  tx_pin: GPIO17
+  baud_rate: 2400
+  data_bits: 8
+  parity: NONE
+  stop_bits: 1
+  rx_buffer_size: 1024
+
+cbme80:
+  id: ceilometer
+  uart_id: ceilometer_uart
+  timeout: 5min # readings go unknown if no telegram arrives for this long
+  # Fires esphome.ceilometer_signal_profile in Home Assistant with all 360 values.
+  # Needs "Allow the device to perform Home Assistant actions" turned on in the
+  # ESPHome integration's options in Home Assistant.
+  on_signal_profile:
+    - homeassistant.event:
+        event: esphome.ceilometer_signal_profile
+        data:
+          profile: !lambda "return x;"
+
+sensor:
+  - platform: cbme80
+    cloud_ceiling:
+      name: Cloud ceiling
+    cloud_1_height:
+      name: Lowest cloud base
+    # How far the laser penetrated the cloud, not the cloud's thickness.
+    cloud_1_depth:
+      name: Cloud 1 penetration depth
+    # Second and third cloud bases and layers 3-4 are usually empty, so they
+    # start disabled; enable them in Home Assistant if you want them.
+    cloud_2_height:
+      name: Cloud 2 height
+      disabled_by_default: true
+    cloud_2_depth:
+      name: Cloud 2 penetration depth
+      disabled_by_default: true
+    cloud_3_height:
+      name: Cloud 3 height
+      disabled_by_default: true
+    cloud_3_depth:
+      name: Cloud 3 penetration depth
+      disabled_by_default: true
+    vertical_visibility:
+      name: Vertical visibility
+    measuring_range:
+      name: Measuring range
+    layer_1_height:
+      name: Layer 1 height
+    layer_1_amount:
+      name: Layer 1 amount
+    layer_2_height:
+      name: Layer 2 height
+    layer_2_amount:
+      name: Layer 2 amount
+    layer_3_height:
+      name: Layer 3 height
+      disabled_by_default: true
+    layer_3_amount:
+      name: Layer 3 amount
+      disabled_by_default: true
+    layer_4_height:
+      name: Layer 4 height
+      disabled_by_default: true
+    layer_4_amount:
+      name: Layer 4 amount
+      disabled_by_default: true
+    total_amount:
+      name: Total amount
+
+  - platform: wifi_signal
+    name: WiFi signal
+    update_interval: 60s
+
+  - platform: uptime
+    name: Uptime
+
+text_sensor:
+  - platform: cbme80
+    sky_condition:
+      name: Sky condition
+    faults:
+      name: Faults
+    status:
+      name: Status word
+
+binary_sensor:
+  - platform: cbme80
+    alarm:
+      name: Alarm
+    warning:
+      name: Warning
+    solar_shutter:
+      name: Solar shutter
+    online:
+      name: Ceilometer online
