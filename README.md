@@ -3,14 +3,7 @@
 ESPHome firmware for an ESP32 reading an Eliasson CBME80 ceilometer over UART
 (Message Format 2, see `CBME80 Users guide ver2.3.13 basic.pdf`, section 5.6.4).
 
-## Build
-
-```sh
-cp secrets.yaml.example secrets.yaml   # then edit
-esphome run ceilometer.yaml
-```
-
-The parser is a local external component in `components/cbme80`.
+Disclaimer: I originally wrote standalone code in nanoFramework linking to an MQTT server several years ago. I recently used Claude Opus 5.5 to port the entire project to ESPHome, which was completely successful, and it made *lots* of useful improvements and fixes. This is a pretty niche device, but some things might be useful to others!
 
 ## Documentation
 
